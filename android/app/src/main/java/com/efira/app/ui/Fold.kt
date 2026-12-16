@@ -1,17 +1,15 @@
 package com.efira.app.ui
 
-import android.app.Activity
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.compositionLocalOf
-import androidx.window.layout.FoldingFeature
-import androidx.window.layout.WindowInfoTracker
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
+import androidx.compose.runtime.remember
+import kotlin.math.roundToInt
 
 /**
- * A foldable's fold in the window (Jetpack WindowManager), in window px: the Compose root's coordinates, since the app
- * draws edge to edge. Null on a phone that doesn't fold, and on a foldable's cover screen.
+ * A foldable's fold in the window (Material 3 Adaptive's window posture), in window px: the Compose root's coordinates,
+ * since the app draws edge to edge. Null on a phone that doesn't fold, and on a foldable's cover screen.
  */
 @Immutable
 data class Fold(
@@ -36,14 +34,16 @@ data class Fold(
 /** The window's fold, if any; provided by MainActivity. */
 val LocalFold = compositionLocalOf<Fold?> { null }
 
-/** The activity window's fold as it changes. */
-fun Activity.folds(): Flow<Fold?> = WindowInfoTracker.getOrCreate(this).windowLayoutInfo(this).map { info ->
-    info.displayFeatures.filterIsInstance<FoldingFeature>().firstOrNull()?.let {
+/** The window's fold as it changes, from Material 3 Adaptive. */
+@Composable
+fun currentFold(): Fold? {
+    val hinge = currentWindowAdaptiveInfo().windowPosture.hingeList.firstOrNull() ?: return null
+    return remember(hinge.bounds, hinge.isVertical, hinge.isFlat, hinge.isSeparating) {
         Fold(
-            it.bounds.left, it.bounds.top, it.bounds.right, it.bounds.bottom,
-            vertical = it.orientation == FoldingFeature.Orientation.VERTICAL,
-            halfOpened = it.state == FoldingFeature.State.HALF_OPENED,
-            separating = it.isSeparating,
+            hinge.bounds.left.roundToInt(), hinge.bounds.top.roundToInt(), hinge.bounds.right.roundToInt(), hinge.bounds.bottom.roundToInt(),
+            vertical = hinge.isVertical,
+            halfOpened = !hinge.isFlat,
+            separating = hinge.isSeparating,
         )
     }
-}.distinctUntilChanged()
+}

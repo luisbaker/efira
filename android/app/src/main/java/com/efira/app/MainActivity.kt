@@ -35,7 +35,7 @@ import com.efira.app.modem.SimControl
 import com.efira.app.core.EnglishOnly
 import com.efira.app.ui.AppRoot
 import com.efira.app.ui.LocalFold
-import com.efira.app.ui.folds
+import com.efira.app.ui.currentFold
 import com.efira.app.ui.settings.HiddenIds
 import com.efira.app.ui.settings.ScreenshotCover
 import com.efira.app.ui.settings.screenshotCover
@@ -139,7 +139,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val status by updater.status.collectAsStateWithLifecycle()
             // The fold's place and posture on a foldable (ui/Fold).
-            val fold by remember { folds() }.collectAsStateWithLifecycle(null)
+            val fold = currentFold()
             // Held until Android replaces the app; opens anyway if the install fails or hangs.
             var held by remember { mutableStateOf(updating) }
             LaunchedEffect(status) { if (held && status !is UpdateStatus.Installing) held = false }
