@@ -296,8 +296,12 @@ private fun ModemPage(
     }
     // A wide window (a tablet, a desktop window, a phone on its side) puts the pages in columns (WideColumns).
     val windowDp = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
-    val wanted = arrangement(windowDp.toFloat(), scale, mapOffered)
+    // A foldable in book posture splits the columns at its fold, so nothing straddles it.
+    val fold = com.efira.app.ui.LocalFold.current?.takeIf { it.book }
+    val foldDp = fold?.let { with(androidx.compose.ui.platform.LocalDensity.current) { ((it.left + it.right) / 2).toDp().value } }
+    val wanted = arrangement(windowDp.toFloat(), scale, mapOffered, foldDp)
     val columns = remember { WideColumns(wanted) { shownScale.floatValue } }
+    SideEffect { columns.foldDp = foldDp }
     // A new column count with the same arrangement only moves the columns' widths.
     SideEffect { if (columns.shown.like(wanted)) columns.columns = wanted.columns }
     LaunchedEffect(wanted.wide, wanted.map, wanted.pinned) {
