@@ -98,6 +98,8 @@ fun MainScreen(services: EfiraApp.Services, darkTheme: Boolean, onMapDarkness: (
     // Tabletop posture (a Flip half folded on a table): the pages stay above the fold, the bar in the middle of the half
     // below it, nothing on the fold.
     val tabletop = com.efira.app.ui.LocalFold.current?.takeIf { it.tabletop }
+    // A fold top to bottom inside the window: the bar moves off it, into the right half.
+    val sideFold = com.efira.app.ui.LocalFold.current?.takeIf { it.vertical && it.right > 0 && it.right < androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.width }
     val density = androidx.compose.ui.platform.LocalDensity.current
     val windowHeight = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.height
     val aboveFold = tabletop?.let { with(density) { it.top.toDp() } }
@@ -205,6 +207,8 @@ fun MainScreen(services: EfiraApp.Services, darkTheme: Boolean, onMapDarkness: (
                     .align(Alignment.BottomCenter)
                     .graphicsLayer {
                         translationY = navShift * 120.dp.toPx()
+                        // A fold top to bottom (an unfolded Fold upright): centred in the right half, off the fold.
+                        translationX = sideFold?.let { it.right / 2f } ?: 0f
                         alpha = 1f - navShift
                     },
             )
